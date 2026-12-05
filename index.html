@@ -1,376 +1,158 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ular Tangga Transformasi</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
-<style>
-/* VOICE: tegas dan grafis, seperti poster desain Bauhaus/Swiss; bukan template aplikasi
-   IDEA: geometri itu sendiri: lingkaran, persegi, segitiga dalam warna primer, dan pion yang berupa bangun datar
-   PICTURE: papan putih bergaris hitam, tangga biru, ular merah, kotak soal kuning; ilustrasi transformasi di header
-   COLOUR and TYPE: putih, hitam, merah #e2321b, biru #1d4fc4, kuning #f6c11a; Archivo Black + Archivo
-   LAYOUT: header poster selebar layar, papan kiri, panel bergaris tebal kanan; bertumpuk di HP */
-:root{color-scheme:light;--bg:light-dark(#f7f7f5,#121212);--card:light-dark(#fff,#1b1b1b);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#5c5c5c,#a9a9a9);--line:light-dark(#111,#f2f2f2);--soft:light-dark(#efefec,#262626);--red:#e2321b;--blue:#1d4fc4;--yel:#f6c11a;--ok:#1d4fc4;--bad:#e2321b}
-:root,:root[data-theme]{color-scheme:light}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Archivo Black",Archivo,"Arial Black",sans-serif;font-weight:400;line-height:1;margin:0;text-wrap:balance}
-button{font:inherit;cursor:pointer;border:0;border-radius:0;min-height:44px}
-button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-
-<style>
-.top{border-bottom:3px solid var(--line)}
-.top>div{max-width:1180px;margin:0 auto;padding:26px max(4vw,14px) 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
-.top h1{font-size:clamp(34px,6.4vw,68px);letter-spacing:-.02em}
-.top h1 small{display:block;font-size:.42em;color:var(--blue);margin-top:8px;letter-spacing:0}
-.top p{margin:12px 0 0;color:var(--mute);font-size:15px;max-width:52ch}
-.ill{width:clamp(110px,22vw,230px);height:auto}
-@media(max-width:600px){.top>div{grid-template-columns:minmax(0,1fr) 96px}.ill{width:96px}}
-</style>
-<header class="top"><div>
-  <div>
-    <h1>Ular Tangga<small>Transformasi Geometri</small></h1>
-    <p>Lempar dadu, jawab soal translasi, refleksi, rotasi, dan dilatasi, lalu jadi yang pertama sampai kotak 100.</p>
-  </div>
-  <svg class="ill" viewBox="0 0 120 120" aria-hidden="true">
-    <rect x="8" y="8" width="44" height="44" fill="#1d4fc4"/>
-    <rect x="8" y="8" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3" transform="rotate(45 30 30)"/>
-    <circle cx="90" cy="30" r="22" fill="#e2321b"/>
-    <line x1="60" y1="64" x2="60" y2="116" stroke="currentColor" stroke-width="2"/>
-    <polygon points="14,112 50,112 50,72" fill="#f6c11a"/>
-    <polygon points="106,112 70,112 70,72" fill="none" stroke="currentColor" stroke-width="2"/>
-  </svg>
-</div></header>
-
-<style>
-.wrap{max-width:1180px;margin:0 auto;padding:24px max(4vw,14px) 48px;display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:900px){.wrap{grid-template-columns:minmax(0,640px) minmax(0,1fr);align-items:start}}
-.board{position:relative;aspect-ratio:1;background:#fff;border:3px solid #111}
-.bin{position:relative;width:100%;height:100%}
-.cells{position:absolute;inset:0;display:grid;grid-template:repeat(10,1fr)/repeat(10,1fr)}
-.cell{position:relative;background:#fff;border-right:1px solid #111;border-bottom:1px solid #111;font:600 clamp(8px,1.5vw,12px)/1 Archivo,sans-serif;color:#111;padding:4px 5px}
-.cell.alt{background:#f1f1ee}
-.cell.q{background:var(--yel)}
-.cell.q::after{content:"";position:absolute;left:50%;top:56%;width:34%;aspect-ratio:1;transform:translate(-50%,-50%);background:#111;clip-path:polygon(50% 0,100% 100%,0 100%)}
-.cell.fin{background:var(--red);color:#fff}
-.cell.fin::after{content:"";position:absolute;left:50%;top:55%;width:42%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#fff}
-.board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.rail{stroke:var(--blue);stroke-width:1.3;stroke-linecap:square}.railf{display:none}.rung{stroke:var(--blue);stroke-width:1}
-.so{fill:none;stroke:#111;stroke-width:3.6;stroke-linecap:round}.sb{fill:none;stroke:var(--red);stroke-width:2.4;stroke-linecap:round}.ss{display:none}
-.sh{fill:#111}.eye{fill:#fff}.pupil{display:none}
-.tok{position:absolute;width:5.8%;aspect-ratio:1;transform:translate(-50%,-50%);transition:left .16s ease,top .16s ease;z-index:2;filter:drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 2px 2px rgba(0,0,0,.45))}
-.tok i{position:absolute;inset:0;display:grid;place-items:center;font:normal 400 clamp(8px,1.3vw,11px) "Archivo Black",sans-serif}
-.s0{border-radius:50%}.s2{clip-path:polygon(50% 2%,98% 96%,2% 96%)}.s2 b{margin-top:30%}.s3{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
-.tok b,.dot b{font-weight:inherit}
-.tok.slow{transition:left .7s cubic-bezier(.6,0,.3,1),top .7s cubic-bezier(.6,0,.3,1)}
-.tok.now{animation:turn 1.6s ease-in-out infinite;z-index:3}
-@keyframes turn{50%{transform:translate(-50%,-50%) scale(1.25)}}
-</style>
-<main class="wrap">
-  <div class="board" id="board">
-    <div class="bin">
-      <div class="cells" id="cells"></div>
-      <svg viewBox="0 0 100 100" id="art" aria-hidden="true"></svg>
-      <div id="toks"></div>
-    </div>
-  </div>
-
-<style>
-.panel{display:grid;gap:0;border:3px solid var(--line);background:var(--card)}
-.box{padding:18px 20px;border-bottom:3px solid var(--line)}.box:last-child{border-bottom:0}
-.turn{display:flex;align-items:center;gap:18px}
-.turn h2{font-size:28px}.turn small{display:block;color:var(--mute);font-size:13px;font-weight:600;margin-bottom:4px}
-.die{flex:none;width:76px;height:76px;background:#111;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:12px;gap:3px}
-.die span{border-radius:50%}.die span.on{background:#fff}
-.die.roll{animation:quarter .5s steps(4)}
-@keyframes quarter{to{transform:rotate(360deg)}}
-.go{width:100%;margin-top:16px;background:var(--red);color:#fff;font:400 20px "Archivo Black",sans-serif;min-height:58px;text-align:left;padding:0 20px;display:flex;justify-content:space-between;align-items:center}
-.go::after{content:"";width:0;height:0;border-left:14px solid #fff;border-top:9px solid transparent;border-bottom:9px solid transparent}
-.go:hover:not(:disabled){background:#c42813}.go:disabled{opacity:.4;cursor:default}
-.pl{list-style:none;margin:0;padding:0;display:grid}
-.pl li{display:flex;align-items:center;gap:12px;padding:9px 8px;border-top:1px solid var(--soft)}
-.pl li:first-child{border-top:0}.pl li.now{background:var(--soft)}
-.dot{flex:none;width:20px;height:20px;display:inline-block}
-.pl .nm{flex:1;font-weight:700}.pl .st{color:var(--mute);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.rules{margin:0;padding:0;list-style:none;display:grid;gap:10px;font-size:15px}
-.rules li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;align-items:start}
-.rules i{width:18px;height:18px;margin-top:3px}
-.rules span b{font-weight:700}
-.log{list-style:none;margin:0;padding:0;max-height:210px;overflow:auto;font-size:14px}
-.log li{padding:6px 0;border-bottom:1px solid var(--soft);color:var(--mute)}.log li:first-child{font-weight:700;color:var(--ink)}
-.box h3{font-size:16px;margin-bottom:12px}
-</style>
-  <aside class="panel">
-    <div class="box">
-      <div class="turn">
-        <div class="die" id="die" aria-label="Dadu"></div>
-        <div><small>Giliran</small><h2 id="who">–</h2></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ular Tangga Transformasi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div>
+        <div>
+          <h1>Ular Tangga<small>Transformasi Geometri</small></h1>
+          <p>
+            Lempar dadu, jawab soal translasi, refleksi, rotasi, dan dilatasi, lalu jadi yang
+            pertama sampai kotak 100.
+          </p>
+        </div>
+        <svg class="ill" viewBox="0 0 120 120" aria-hidden="true">
+          <rect x="8" y="8" width="44" height="44" fill="#1d4fc4" />
+          <rect
+            x="8"
+            y="8"
+            width="44"
+            height="44"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-dasharray="4 3"
+            transform="rotate(45 30 30)"
+          />
+          <circle cx="90" cy="30" r="22" fill="#e2321b" />
+          <line x1="60" y1="64" x2="60" y2="116" stroke="currentColor" stroke-width="2" />
+          <polygon points="14,112 50,112 50,72" fill="#f6c11a" />
+          <polygon
+            points="106,112 70,112 70,72"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          />
+        </svg>
       </div>
-      <button class="go" id="roll">Lempar dadu</button>
+    </header>
+    <main class="wrap">
+      <div class="board" id="board">
+        <div class="bin">
+          <div class="cells" id="cells"></div>
+          <svg viewBox="0 0 100 100" id="art" aria-hidden="true"></svg>
+          <div id="toks"></div>
+        </div>
+      </div>
+      <aside class="panel">
+        <div class="box">
+          <div class="turn">
+            <div class="die" id="die" aria-label="Dadu"></div>
+            <div>
+              <small>Giliran</small>
+              <h2 id="who">–</h2>
+            </div>
+          </div>
+          <button class="go" id="roll">Lempar dadu</button>
+        </div>
+        <div class="box">
+          <h3>Pemain</h3>
+          <ul class="pl" id="plist"></ul>
+        </div>
+        <div class="box">
+          <h3>Aturan</h3>
+          <ul class="rules">
+            <li>
+              <i class="ic-blue"></i
+              ><span><b>Kaki tangga.</b> Benar: naik. Salah: mundur 3 kotak.</span>
+            </li>
+            <li>
+              <i class="ic-red"></i
+              ><span><b>Kepala ular.</b> Benar: selamat. Salah: turun lewat ular.</span>
+            </li>
+            <li>
+              <i class="ic-yel"></i
+              ><span><b>Kotak segitiga.</b> Benar: lempar lagi. Salah: mundur 2 kotak.</span>
+            </li>
+            <li>
+              <i class="ic-ink"></i
+              ><span><b>Finis.</b> Harus pas di 100; kelebihan langkah memantul mundur.</span>
+            </li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>Catatan permainan</h3>
+          <ul class="log" id="log"></ul>
+        </div>
+      </aside>
+    </main>
+    <div class="ov open" id="setup">
+      <div class="md setup">
+        <h2>Siapa yang main?</h2>
+        <p class="ctx">
+          Pilih jumlah pemain, isi nama, lalu mulai. Setiap kaki tangga, kepala ular, dan kotak
+          kuning berisi soal transformasi geometri.
+        </p>
+        <div class="seg" id="seg">
+          <button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button>
+        </div>
+        <div id="names"></div>
+        <div class="row"><button class="prim" id="start">Mulai main</button></div>
+      </div>
     </div>
-    <div class="box"><h3>Pemain</h3><ul class="pl" id="plist"></ul></div>
-    <div class="box">
-      <h3>Aturan</h3>
-      <ul class="rules">
-        <li><i style="background:var(--blue)"></i><span><b>Kaki tangga.</b> Benar: naik. Salah: mundur 3 kotak.</span></li>
-        <li><i style="background:var(--red);border-radius:50%"></i><span><b>Kepala ular.</b> Benar: selamat. Salah: turun lewat ular.</span></li>
-        <li><i style="background:var(--yel);clip-path:polygon(50% 0,100% 100%,0 100%)"></i><span><b>Kotak segitiga.</b> Benar: lempar lagi. Salah: mundur 2 kotak.</span></li>
-        <li><i style="background:var(--ink)"></i><span><b>Finis.</b> Harus pas di 100; kelebihan langkah memantul mundur.</span></li>
-      </ul>
+
+    <div class="ov" id="qov">
+      <div class="md" role="dialog" aria-modal="true" aria-labelledby="qh">
+        <span class="tag" id="qtag">Translasi</span>
+        <h2 id="qh">Tangga!</h2>
+        <p class="ctx" id="qctx"></p>
+        <p class="qt" id="qtext"></p>
+        <div class="opts" id="opts"></div>
+        <div class="row" id="hrow"><button class="ghost" id="hbtn">Minta petunjuk</button></div>
+        <div class="hint" id="hint"></div>
+        <div class="res" id="res">
+          <h3 id="rh"></h3>
+          <ol id="steps"></ol>
+          <svg
+            class="plot"
+            id="plot"
+            role="img"
+            aria-label="Bidang koordinat titik dan bayangannya"
+          ></svg>
+          <div class="lg">
+            <span><i style="background: #1d4fc4"></i>titik awal</span
+            ><span><i style="background: #e2321b"></i>bayangan</span
+            ><span id="lgm"><i style="background: #111"></i>titik antara / pusat</span>
+          </div>
+          <div class="row"><button class="prim" id="next">Lanjut</button></div>
+        </div>
+      </div>
     </div>
-    <div class="box"><h3>Catatan permainan</h3><ul class="log" id="log"></ul></div>
-  </aside>
-</main>
 
-<style>
-.ov{position:fixed;inset:0;background:rgba(17,17,17,.6);display:none;place-items:center;padding:14px;z-index:10}
-.ov.open{display:grid}
-.md{background:var(--card);width:min(560px,100%);max-height:94vh;overflow:auto;padding:0 24px 24px;border:3px solid var(--line);animation:drop .22s ease-out}
-@keyframes drop{from{transform:translateY(-12px);opacity:0}}
-.md>:first-child:not(.tag){margin-top:22px}
-.md h2{font-size:28px;margin-bottom:8px}
-.tag{display:block;margin:0 -24px 18px;padding:10px 24px;font:400 14px "Archivo Black",sans-serif;color:#fff;background:var(--blue)}
-.ctx{color:var(--mute);margin:0 0 14px;font-size:15px}
-.qt{font-size:19px;font-weight:600;margin:0 0 16px;padding:0 0 0 14px;border-left:6px solid var(--yel)}
-.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.opts button{background:var(--card);border:2px solid var(--line);color:var(--ink);font:400 19px "Archivo Black",sans-serif;padding:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.opts button:hover:not(:disabled){background:var(--yel);color:#111}
-.opts button.ok{background:var(--ok);border-color:var(--ok);color:#fff}.opts button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
-.opts button:disabled:not(.ok):not(.bad){opacity:.4}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-.ghost{background:var(--card);border:2px solid var(--line);color:var(--ink);padding:0 18px;font-weight:700}
-.ghost:hover:not(:disabled){background:var(--yel);color:#111}
-.prim{background:var(--ink);color:var(--card);padding:0 24px;font:400 17px "Archivo Black",sans-serif;flex:1}
-.prim:hover{background:var(--blue);color:#fff}
-.hint{display:none;margin-top:12px;padding:12px 14px;background:var(--soft);border-left:6px solid var(--blue);font-size:15px}
-.res{display:none;margin-top:18px;padding-top:16px;border-top:3px solid var(--line)}
-.res h3{font-size:22px}.res ol{margin:8px 0 12px;padding-left:20px;font-size:15px}
-.plot{width:min(300px,100%);aspect-ratio:1;margin:6px auto 0;display:block;background:#fff;border:2px solid #111}
-.plot .g{stroke:#e6e6e2;stroke-width:1}.plot .ax{stroke:#111;stroke-width:1.6}
-.plot .lt{fill:#666}.plot .ml{stroke:#f6c11a;stroke-width:3}
-.plot .pth{stroke:#111;stroke-width:1.5;stroke-dasharray:4 4;fill:none}
-.lg{display:flex;gap:14px;justify-content:center;font-size:13px;color:var(--mute);flex-wrap:wrap;margin-top:8px}
-.lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
-.setup label{display:flex;align-items:center;gap:8px;font-weight:700;margin:14px 0 5px;font-size:14px}
-.setup label .dot{width:14px;height:14px}
-.setup input{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
-.seg{display:flex;border:2px solid var(--line)}.seg button{flex:1;background:var(--card);color:var(--ink);font:400 18px "Archivo Black",sans-serif}
-.seg button+button{border-left:2px solid var(--line)}.seg button.on{background:var(--ink);color:var(--card)}
-.md .pl{margin-bottom:4px}
-</style>
-<div class="ov open" id="setup">
-  <div class="md setup">
-    <h2>Siapa yang main?</h2>
-    <p class="ctx">Pilih jumlah pemain, isi nama, lalu mulai. Setiap kaki tangga, kepala ular, dan kotak kuning berisi soal transformasi geometri.</p>
-    <div class="seg" id="seg"><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button></div>
-    <div id="names"></div>
-    <div class="row"><button class="prim" id="start">Mulai main</button></div>
-  </div>
-</div>
-
-<div class="ov" id="qov">
-  <div class="md" role="dialog" aria-modal="true" aria-labelledby="qh">
-    <span class="tag" id="qtag">Translasi</span>
-    <h2 id="qh">Tangga!</h2>
-    <p class="ctx" id="qctx"></p>
-    <p class="qt" id="qtext"></p>
-    <div class="opts" id="opts"></div>
-    <div class="row" id="hrow"><button class="ghost" id="hbtn">Minta petunjuk</button></div>
-    <div class="hint" id="hint"></div>
-    <div class="res" id="res">
-      <h3 id="rh"></h3>
-      <ol id="steps"></ol>
-      <svg class="plot" id="plot" role="img" aria-label="Bidang koordinat titik dan bayangannya"></svg>
-      <div class="lg"><span><i style="background:#1d4fc4"></i>titik awal</span><span><i style="background:#e2321b"></i>bayangan</span><span id="lgm"><i style="background:#111"></i>titik antara / pusat</span></div>
-      <div class="row"><button class="prim" id="next">Lanjut</button></div>
+    <div class="ov" id="win">
+      <div class="md">
+        <h2 id="wh">Menang!</h2>
+        <p class="ctx">Peringkat jawaban benar:</p>
+        <ul class="pl" id="wl"></ul>
+        <div class="row"><button class="prim" id="again">Main lagi</button></div>
+      </div>
     </div>
-  </div>
-</div>
 
-<div class="ov" id="win">
-  <div class="md">
-    <h2 id="wh">Menang!</h2>
-    <p class="ctx">Peringkat jawaban benar:</p>
-    <ul class="pl" id="wl"></ul>
-    <div class="row"><button class="prim" id="again">Main lagi</button></div>
-  </div>
-</div>
-
-<script>
-{
-// ===== Kolaborasi AI =====
-// Isi AI_ENDPOINT dengan URL serverless function (mis. /api/hint di Vercel) yang
-// meneruskan soal ke API LLM dan mengembalikan {hint:"..."}. API key simpan di server.
-// Selama kosong, petunjuk dibuat lokal dari aturan transformasinya.
-const AI_ENDPOINT = '/api/hint';
-
-const SNAKES={16:6,47:26,49:11,56:53,62:19,64:60,87:24,93:73,95:75,98:78};
-const LADDERS={4:14,9:31,21:42,28:84,36:44,51:67,71:91,80:100};
-const QT=new Set([7,13,25,33,40,58,68,77,85,90]);
-// Hukuman jawaban salah (jumlah kotak mundur). Ubah sesuai selera.
-const PEN_LADDER=3, PEN_Q=2;
-const COLORS=['#e2321b','#1d4fc4','#111111','#f6c11a'];
-const TXT=['#fff','#fff','#fff','#111'];
-const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
-const $=id=>document.getElementById(id);
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-const nz=(a,b)=>{let v;do v=ri(a,b);while(v===0);return v};
-const pick=a=>a[Math.floor(Math.random()*a.length)];
-const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
-const N=a=>a.map(v=>v+0||0);
-const fv=v=>v<0?`−${-v}`:`${v}`;
-const p=v=>v<0?`(${fv(v)})`:fv(v);
-const fmt=a=>`(${fv(a[0])}, ${fv(a[1])})`;
-const xy=n=>{const r=Math.floor((n-1)/10);let c=(n-1)%10;if(r%2)c=9-c;return{x:c*10+5,y:(9-r)*10+5}};
-const f2=v=>+v.toFixed(2);
-
-// ---------- Papan ----------
-let cells='';
-for(let r=9;r>=0;r--)for(let c=0;c<10;c++){const n=r*10+(r%2?10-c:c+1);cells+=`<div class="cell${(r+c)%2?' alt':''}${QT.has(n)?' q':''}${n===100?' fin':''}">${n}</div>`}
-$('cells').innerHTML=cells;
-let art='';
-for(const [a,b] of Object.entries(LADDERS)){const A=xy(+a),B=xy(b),dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy),nx=-dy/L*1.9,ny=dx/L*1.9;
-  for(const c of ['rail','railf'])art+=`<line class="${c}" x1="${f2(A.x+nx)}" y1="${f2(A.y+ny)}" x2="${f2(B.x+nx)}" y2="${f2(B.y+ny)}"/><line class="${c}" x1="${f2(A.x-nx)}" y1="${f2(A.y-ny)}" x2="${f2(B.x-nx)}" y2="${f2(B.y-ny)}"/>`;
-  const k=Math.floor(L/3.6);for(let i=1;i<k;i++){const t=i/k,x=A.x+dx*t,y=A.y+dy*t;art+=`<line class="rung" x1="${f2(x+nx)}" y1="${f2(y+ny)}" x2="${f2(x-nx)}" y2="${f2(y-ny)}"/>`}}
-for(const [h,t] of Object.entries(SNAKES)){const A=xy(+h),B=xy(t),dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L,w=Math.min(7,L*.2);
-  const d=`M${A.x} ${A.y} C${f2(A.x+dx*.33+nx*w)} ${f2(A.y+dy*.33+ny*w)} ${f2(A.x+dx*.66-nx*w)} ${f2(A.y+dy*.66-ny*w)} ${B.x} ${B.y}`;
-  art+=`<path class="so" d="${d}"/><path class="sb" d="${d}"/><path class="ss" d="${d}"/><circle class="sh" cx="${A.x}" cy="${A.y}" r="2.8"/><circle class="eye" cx="${A.x-1.05}" cy="${A.y-.5}" r=".85"/><circle class="eye" cx="${A.x+1.05}" cy="${A.y-.5}" r=".85"/><circle class="pupil" cx="${A.x-1}" cy="${A.y-.4}" r=".42"/><circle class="pupil" cx="${A.x+1.1}" cy="${A.y-.4}" r=".42"/>`}
-$('art').innerHTML='<defs><linearGradient id="sg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="100"><stop offset="0" stop-color="#ff8a5c"/><stop offset="1" stop-color="#ff4f6d"/></linearGradient></defs>'+art;
-
-// ---------- Generator soal ----------
-function genTrans(){const P=[nz(-5,5),nz(-5,5)],h=nz(-4,4),k=nz(-4,4),ans=N([P[0]+h,P[1]+k]);
-  return{kind:'Translasi',P,ans,text:`Titik A${fmt(P)} ditranslasi oleh T(${fv(h)}, ${fv(k)}). Tentukan bayangan titik A.`,
-  hint:`Translasi T(a, b) menggeser setiap titik: (x, y) → (x + a, y + b). Tambahkan komponen T ke koordinat titik.`,
-  steps:[`Aturan: (x, y) → (x + ${p(h)}, y + ${p(k)})`,`x' = ${fv(P[0])} + ${p(h)} = ${fv(ans[0])}`,`y' = ${fv(P[1])} + ${p(k)} = ${fv(ans[1])}`],
-  alts:[[P[0]-h,P[1]-k],[P[0]+k,P[1]+h],[h-P[0],k-P[1]],[P[0]+h,P[1]-k],[P[0]-h,P[1]+k]]}}
-function genRefl(){const P=[nz(-5,5),nz(-5,5)],m=nz(-3,3);
-  const R=[{n:'sumbu x',f:([x,y])=>[x,-y],r:'(x, y) → (x, −y)',L:{k:'h',v:0}},{n:'sumbu y',f:([x,y])=>[-x,y],r:'(x, y) → (−x, y)',L:{k:'v',v:0}},
-   {n:'garis y = x',f:([x,y])=>[y,x],r:'(x, y) → (y, x)',L:{k:'d',s:1}},{n:'garis y = −x',f:([x,y])=>[-y,-x],r:'(x, y) → (−y, −x)',L:{k:'d',s:-1}},
-   {n:`garis x = ${fv(m)}`,f:([x,y])=>[2*m-x,y],r:`(x, y) → (2·${p(m)} − x, y)`,L:{k:'v',v:m}},{n:`garis y = ${fv(m)}`,f:([x,y])=>[x,2*m-y],r:`(x, y) → (x, 2·${p(m)} − y)`,L:{k:'h',v:m}}];
-  const t=pick(R),ans=N(t.f(P));
-  return{kind:'Refleksi',P,ans,L:t.L,text:`Titik B${fmt(P)} dicerminkan terhadap ${t.n}. Tentukan koordinat bayangannya.`,
-  hint:`Pencerminan membuat jarak titik ke cermin sama dengan jarak bayangannya. Ingat aturan cermin ${t.n}, lalu substitusi.`,
-  steps:[`Aturan cermin ${t.n}: ${t.r}`,`Substitusi B${fmt(P)} → ${fmt(ans)}`],alts:R.map(o=>o.f(P))}}
-function genRot(){const P=[nz(-5,5),nz(-5,5)],useC=Math.random()<.35,C=useC?[nz(-3,3),nz(-3,3)]:[0,0];
-  const T=[{d:'90° berlawanan arah jarum jam',f:([x,y])=>[-y,x],r:'(x, y) → (−y, x)'},{d:'90° searah jarum jam',f:([x,y])=>[y,-x],r:'(x, y) → (y, −x)'},{d:'180°',f:([x,y])=>[-x,-y],r:'(x, y) → (−x, −y)'}];
-  const t=pick(T),rel=[P[0]-C[0],P[1]-C[1]],rr=N(t.f(rel)),ans=N([rr[0]+C[0],rr[1]+C[1]]);
-  const around=c=>T.map(o=>{const q=o.f([P[0]-c[0],P[1]-c[1]]);return[q[0]+c[0],q[1]+c[1]]});
-  return{kind:'Rotasi',P,ans,C:useC?C:null,text:`Titik C${fmt(P)} dirotasi ${t.d} dengan pusat ${useC?'P'+fmt(C):'O(0, 0)'}. Tentukan bayangannya.`,
-  hint:useC?`Untuk pusat selain O: geser titik supaya pusat rotasi pindah ke O, putar dengan aturan biasa, lalu geser kembali.`:`Rotasi berpusat di O punya aturan tetap. Untuk ${t.d}, pikirkan ke kuadran mana titik berpindah.`,
-  steps:useC?[`Geser supaya pusat di O: (${fv(P[0])} − ${p(C[0])}, ${fv(P[1])} − ${p(C[1])}) = ${fmt(N(rel))}`,`Rotasi ${t.d}: ${t.r} → ${fmt(rr)}`,`Kembalikan pusat: ${fmt(rr)} + ${fmt(C)} = ${fmt(ans)}`]:[`Aturan rotasi ${t.d}: ${t.r}`,`Substitusi C${fmt(P)} → ${fmt(ans)}`],
-  alts:[...around(C),...(useC?around([0,0]):[]),[P[1],P[0]],[-ans[0],-ans[1]]]}}
-function genDil(){const P=[nz(-4,4),nz(-4,4)],useC=Math.random()<.4,C=useC?[nz(-3,3),nz(-3,3)]:[0,0],k=useC?pick([2,-1,-2]):pick([2,3,-2]);
-  const ans=N([C[0]+k*(P[0]-C[0]),C[1]+k*(P[1]-C[1])]);
-  return{kind:'Dilatasi',P,ans,C:useC?C:null,text:`Titik D${fmt(P)} didilatasi dengan pusat ${useC?'P'+fmt(C):'O(0, 0)'} dan faktor skala k = ${fv(k)}. Tentukan bayangannya.`,
-  hint:useC?`Dilatasi dengan pusat (a, b): x' = a + k(x − a), y' = b + k(y − b). Hitung dulu selisih titik ke pusat.`:`Dilatasi dengan pusat O: kalikan setiap koordinat dengan k. Kalau k negatif, bayangannya pindah ke sisi seberang pusat.`,
-  steps:useC?[`Rumus: x' = a + k(x − a), y' = b + k(y − b)`,`x' = ${fv(C[0])} + ${p(k)}(${fv(P[0])} − ${p(C[0])}) = ${fv(ans[0])}`,`y' = ${fv(C[1])} + ${p(k)}(${fv(P[1])} − ${p(C[1])}) = ${fv(ans[1])}`]:[`Rumus: (x, y) → (kx, ky)`,`x' = ${p(k)} × ${p(P[0])} = ${fv(ans[0])}`,`y' = ${p(k)} × ${p(P[1])} = ${fv(ans[1])}`],
-  alts:[[k*P[0],k*P[1]],[P[0]+k,P[1]+k],[C[0]+k*P[0],C[1]+k*P[1]],[-ans[0],-ans[1]],[ans[1],ans[0]]]}}
-function genKomp(){const OPS=[()=>{const h=nz(-3,3),k=nz(-3,3);return{n:`translasi T(${fv(h)}, ${fv(k)})`,f:([x,y])=>[x+h,y+k],r:`(x, y) → (x + ${p(h)}, y + ${p(k)})`}},
-   ()=>({n:'pencerminan terhadap sumbu x',f:([x,y])=>[x,-y],r:'(x, y) → (x, −y)'}),()=>({n:'pencerminan terhadap sumbu y',f:([x,y])=>[-x,y],r:'(x, y) → (−x, y)'}),
-   ()=>({n:'pencerminan terhadap garis y = x',f:([x,y])=>[y,x],r:'(x, y) → (y, x)'}),()=>({n:'rotasi 90° berlawanan arah jarum jam (pusat O)',f:([x,y])=>[-y,x],r:'(x, y) → (−y, x)'}),
-   ()=>({n:'rotasi 180° (pusat O)',f:([x,y])=>[-x,-y],r:'(x, y) → (−x, −y)'})];
-  const i=ri(0,OPS.length-1);let j;do j=ri(0,OPS.length-1);while(j===i);
-  const a=OPS[i](),b=OPS[j](),P=[nz(-4,4),nz(-4,4)],M=N(a.f(P)),ans=N(b.f(M));
-  return{kind:'Komposisi',P,ans,mid:M,text:`Titik E${fmt(P)} ditransformasi oleh ${a.n}, dilanjutkan ${b.n}. Tentukan bayangan akhirnya.`,
-  hint:`Kerjakan berurutan: hasil transformasi pertama menjadi titik awal transformasi kedua. Urutannya penting!`,
-  steps:[`Pertama, ${a.n}: ${a.r}, jadi E${fmt(P)} → E'${fmt(M)}`,`Kedua, ${b.n}: ${b.r}, jadi E'${fmt(M)} → E''${fmt(ans)}`],
-  alts:[a.f(b.f(P)),M,b.f(P),[-ans[0],-ans[1]],[ans[1],ans[0]]]}}
-const GENS=[genTrans,genRefl,genRot,genDil,genKomp];
-const TAGC={Translasi:'#1d4fc4',Refleksi:'#e2321b',Rotasi:'#f6c11a',Dilatasi:'#111111',Komposisi:'#2f7d55'};
-function options(ans,alts){const key=a=>a.join(','),seen=new Set([key(ans)]),out=[];
-  for(const a of shuffle(alts.map(N))){if(out.length>=3)break;if(!seen.has(key(a))){seen.add(key(a));out.push(a)}}
-  while(out.length<3){const a=N([ans[0]+nz(-2,2),ans[1]+nz(-2,2)]);if(!seen.has(key(a))){seen.add(key(a));out.push(a)}}
-  return shuffle([ans,...out])}
-
-// ---------- Bidang koordinat ----------
-function plot(q){const pts=[q.P,q.ans,q.mid,q.C].filter(Boolean),R=Math.ceil(Math.max(5,...pts.flat().map(v=>Math.abs(v)+1)));
-  const fs=R*.075,pr=R*.045,st=R>10?5:R>6?2:1;let s='';
-  for(let i=-R;i<=R;i++){s+=`<line class="${i?'g':'ax'}" vector-effect="non-scaling-stroke" x1="${i}" y1="${-R}" x2="${i}" y2="${R}"/><line class="${i?'g':'ax'}" vector-effect="non-scaling-stroke" x1="${-R}" y1="${i}" x2="${R}" y2="${i}"/>`;
-    if(i&&i%st===0)s+=`<text class="lt" x="${i}" y="${fs*1.2}" font-size="${fs*.8}" text-anchor="middle">${fv(i)}</text><text class="lt" x="${-fs*.4}" y="${-i+fs*.3}" font-size="${fs*.8}" text-anchor="end">${fv(i)}</text>`}
-  if(q.L){const L=q.L;let l;if(L.k==='v')l=[L.v,-R,L.v,R];else if(L.k==='h')l=[-R,-L.v,R,-L.v];else l=[-R,L.s*R,R,-L.s*R];
-    s+=`<line class="ml" vector-effect="non-scaling-stroke" x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}"/>`}
-  const path=[q.P,...(q.mid?[q.mid]:[]),q.ans];
-  s+=`<polyline class="pth" vector-effect="non-scaling-stroke" points="${path.map(a=>`${a[0]},${-a[1]}`).join(' ')}"/>`;
-  if(q.C)s+=`<line class="pth" vector-effect="non-scaling-stroke" x1="${q.C[0]}" y1="${-q.C[1]}" x2="${q.P[0]}" y2="${-q.P[1]}"/>`;
-  const dot=(a,c,t,o)=>{const right=o?a[0]>=o[0]:a[0]<=R*.3,up=o?a[1]>=o[1]:true,x=right?a[0]+pr*1.4:a[0]-pr*1.4,y=up?(a[1]>R*.75?-a[1]+pr*3.2:-a[1]-pr*1.4):(a[1]<-R*.75?-a[1]-pr*1.4:-a[1]+pr*3.2);return`<circle cx="${a[0]}" cy="${-a[1]}" r="${pr}" fill="${c}" stroke="#fff" stroke-width="${pr*.35}"/><text x="${x}" y="${y}" text-anchor="${right?'start':'end'}" font-size="${fs}" font-weight="800" fill="${c}" paint-order="stroke" stroke="#fff" stroke-width="${fs*.25}">${t}</text>`};
-  if(q.C)s+=dot(q.C,'#111','P');if(q.mid)s+=dot(q.mid,'#111',"titik'");
-  s+=dot(q.P,'#1d4fc4','awal',q.ans)+dot(q.ans,'#e2321b','bayangan',q.P);
-  const v=$('plot');v.setAttribute('viewBox',`${-R-.6} ${-R-.6} ${2*R+1.2} ${2*R+1.2}`);v.innerHTML=s;
-  $('lgm').style.display=q.C||q.mid?'':'none'}
-
-// ---------- Petunjuk (lokal / AI) ----------
-async function askHint(q){
-  if(AI_ENDPOINT){try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),7000);const r=await fetch(AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jenis:q.kind,soal:q.text}),signal:ac.signal});clearTimeout(t);const j=await r.json();if(j.hint)return j.hint}catch(e){}}
-  return q.hint}
-
-// ---------- Modal soal ----------
-function ask(title,ctx){return new Promise(resolve=>{
-  const q=pick(GENS)();let done=false;
-  $('qtag').textContent=q.kind;$('qtag').style.background=TAGC[q.kind];$('qtag').style.color=q.kind==='Rotasi'?'#111':'#fff';$('qh').textContent=title;$('qctx').textContent=ctx;$('qtext').textContent=q.text;
-  $('hint').style.display='none';$('res').style.display='none';$('hrow').style.display='';$('hbtn').disabled=false;
-  const ops=options(q.ans,q.alts),ak=q.ans.join(',');
-  $('opts').innerHTML=ops.map(o=>`<button data-k="${o.join(',')}">${fmt(o)}</button>`).join('');
-  $('hbtn').onclick=async()=>{$('hbtn').disabled=true;$('hint').style.display='block';$('hint').textContent='Menyiapkan petunjuk…';$('hint').textContent='Petunjuk: '+await askHint(q)};
-  $('opts').onclick=e=>{const b=e.target.closest('button');if(!b||done)return;done=true;const ok=b.dataset.k===ak;
-    for(const x of $('opts').children){x.disabled=true;if(x.dataset.k===ak)x.classList.add('ok')}if(!ok)b.classList.add('bad');
-    $('rh').textContent=ok?'Benar!':`Belum tepat. Jawabannya ${fmt(q.ans)}`;$('rh').style.color=ok?'var(--ok)':'var(--bad)';
-    $('steps').innerHTML=q.steps.map(s=>`<li>${s}</li>`).join('');plot(q);$('hrow').style.display='none';$('res').style.display='block';
-    $('next').onclick=()=>{$('qov').classList.remove('open');resolve(ok)};$('next').focus()};
-  $('qov').classList.add('open');$('qov').querySelector('.md').scrollTop=0})}
-
-// ---------- Permainan ----------
-let players=[],turn=0,busy=false,count=2;
-function die(n){$('die').innerHTML=Array.from({length:9},(_,i)=>`<span class="${PIPS[n].includes(i)?'on':''}"></span>`).join('')}
-function place(i,slow){const pl=players[i],t=$('tok'+i),c=xy(pl.pos),o=[[-1.9,-1.9],[1.9,-1.9],[-1.9,1.9],[1.9,1.9]][i];
-  t.classList.toggle('slow',!!slow);t.style.left=(c.x+o[0])+'%';t.style.top=(c.y+o[1])+'%'}
-function render(){const pl=players[turn];$('who').textContent=pl.name;$('who').style.color=pl.color;
-  $('plist').innerHTML=players.map((p,i)=>`<li class="${i===turn?'now':''}"><span class="dot s${i}" style="background:${p.color}"></span><span class="nm"></span><span class="st">kotak ${p.pos} · ${p.score} benar</span></li>`).join('');
-  [...$('plist').querySelectorAll('.nm')].forEach((e,i)=>e.textContent=players[i].name);
-  players.forEach((_,i)=>$('tok'+i).classList.toggle('now',i===turn))}
-async function back(pl,n){for(let i=0;i<n&&pl.pos>1;i++){pl.pos--;place(turn);await sleep(190)}}
-function log(t){const li=document.createElement('li');li.textContent=t;$('log').prepend(li);while($('log').children.length>40)$('log').lastChild.remove()}
-async function roll(){if(busy||!players.length)return;busy=true;$('roll').disabled=true;
-  const pl=players[turn];let d=1;$('die').classList.add('roll');for(let i=0;i<8;i++){d=ri(1,6);die(d);await sleep(60)}$('die').classList.remove('roll');
-  log(`${pl.name} melempar ${d}.`);
-  let left=d,dir=1;while(left--){if(pl.pos===100)dir=-1;pl.pos+=dir;place(turn);await sleep(190)}
-  let extra=false;const at=pl.pos;
-  if(LADDERS[at]){const ok=await ask('Tangga!',`${pl.name} di kaki tangga kotak ${at}. Benar: naik ke kotak ${LADDERS[at]}. Salah: mundur ${PEN_LADDER} kotak.`);
-    if(ok){pl.score++;pl.pos=LADDERS[at];place(turn,true);log(`${pl.name} benar dan naik tangga ke ${pl.pos}.`);await sleep(750)}
-    else{await back(pl,PEN_LADDER);log(`${pl.name} salah, mundur ${PEN_LADDER} kotak ke ${pl.pos}.`)}}
-  else if(SNAKES[at]){const ok=await ask('Awas ular!',`${pl.name} di kepala ular kotak ${at}. Jawab benar supaya tidak turun ke kotak ${SNAKES[at]}.`);
-    if(ok){pl.score++;log(`${pl.name} benar dan selamat dari ular.`)}else{pl.pos=SNAKES[at];place(turn,true);log(`${pl.name} salah dan turun ke kotak ${pl.pos}.`);await sleep(750)}}
-  else if(QT.has(at)){const ok=await ask('Kotak soal',`Benar: dapat lemparan tambahan. Salah: mundur ${PEN_Q} kotak.`);
-    if(ok){pl.score++;extra=true;log(`${pl.name} benar dan dapat lemparan tambahan!`)}
-    else{await back(pl,PEN_Q);log(`${pl.name} salah di kotak soal, mundur ${PEN_Q} kotak ke ${pl.pos}.`)}}
-  if(pl.pos===100){render();return finish(pl)}
-  if(!extra)turn=(turn+1)%players.length;render();busy=false;$('roll').disabled=false;$('roll').focus()}
-function finish(w){$('wh').textContent=`${w.name} menang!`;
-  const rank=[...players].sort((a,b)=>b.score-a.score);
-  $('wl').innerHTML=rank.map(p=>`<li><span class="dot s${players.indexOf(p)}" style="background:${p.color}"></span><span class="nm"></span><span class="st">${p.score} benar</span></li>`).join('');
-  [...$('wl').querySelectorAll('.nm')].forEach((e,i)=>e.textContent=rank[i].name);$('win').classList.add('open')}
-function start(){let names=[];for(let i=0;i<count;i++)names.push(($('nm'+i).value||'').trim()||`Pemain ${i+1}`);
-  try{localStorage.setItem('utt-names',JSON.stringify(names))}catch(e){}
-  players=names.map((n,i)=>({name:n,pos:1,score:0,color:COLORS[i]}));turn=0;busy=false;
-  $('toks').innerHTML=players.map((p,i)=>`<div class="tok" id="tok${i}"><i class="s${i}" style="background:${p.color};color:${TXT[i]}"><b>${i+1}</b></i></div>`).join('');
-  players.forEach((_,i)=>place(i));$('log').innerHTML='';log('Permainan dimulai. Semua pion di kotak 1.');
-  $('setup').classList.remove('open');$('win').classList.remove('open');$('roll').disabled=false;render();$('roll').focus()}
-function setCount(n){count=n;let saved=[];try{saved=JSON.parse(localStorage.getItem('utt-names')||'[]')}catch(e){}
-  for(const b of $('seg').children)b.classList.toggle('on',+b.dataset.n===n);
-  $('names').innerHTML=Array.from({length:n},(_,i)=>`<label for="nm${i}"><span class="dot s${i}" style="background:${COLORS[i]}"></span>Nama pemain ${i+1}</label><input id="nm${i}" maxlength="16" placeholder="Pemain ${i+1}">`).join('');
-  for(let i=0;i<n;i++)if(saved[i])$('nm'+i).value=saved[i]}
-$('seg').onclick=e=>{const b=e.target.closest('button');if(b)setCount(+b.dataset.n)};
-$('start').onclick=start;$('roll').onclick=roll;
-$('again').onclick=()=>{$('win').classList.remove('open');$('setup').classList.add('open')};
-document.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&e.target===document.body&&!document.querySelector('.ov.open')){e.preventDefault();roll()}});
-die(6);setCount(2);$('roll').disabled=true;
-}
-</script>
-</body>
+    <script src="js/config.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/papan.js"></script>
+    <script src="js/soal.js"></script>
+    <script src="js/plot.js"></script>
+    <script src="js/game.js"></script>
+  </body>
 </html>
