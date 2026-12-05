@@ -307,7 +307,7 @@ function plot(q){const pts=[q.P,q.ans,q.mid,q.C].filter(Boolean),R=Math.ceil(Mat
 
 // ---------- Petunjuk (lokal / AI) ----------
 async function askHint(q){
-  if(AI_ENDPOINT){try{const r=await fetch(AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jenis:q.kind,soal:q.text})});const j=await r.json();if(j.hint)return j.hint}catch(e){}}
+  if(AI_ENDPOINT){try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),7000);const r=await fetch(AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jenis:q.kind,soal:q.text}),signal:ac.signal});clearTimeout(t);const j=await r.json();if(j.hint)return j.hint}catch(e){}}
   return q.hint}
 
 // ---------- Modal soal ----------
@@ -317,7 +317,7 @@ function ask(title,ctx){return new Promise(resolve=>{
   $('hint').style.display='none';$('res').style.display='none';$('hrow').style.display='';$('hbtn').disabled=false;
   const ops=options(q.ans,q.alts),ak=q.ans.join(',');
   $('opts').innerHTML=ops.map(o=>`<button data-k="${o.join(',')}">${fmt(o)}</button>`).join('');
-  $('hbtn').onclick=async()=>{$('hbtn').disabled=true;$('hint').style.display='block';$('hint').textContent='Memuat petunjuk…';$('hint').textContent='Petunjuk: '+await askHint(q)};
+  $('hbtn').onclick=async()=>{$('hbtn').disabled=true;$('hint').style.display='block';$('hint').textContent='Menyiapkan petunjuk…';$('hint').textContent='Petunjuk: '+await askHint(q)};
   $('opts').onclick=e=>{const b=e.target.closest('button');if(!b||done)return;done=true;const ok=b.dataset.k===ak;
     for(const x of $('opts').children){x.disabled=true;if(x.dataset.k===ak)x.classList.add('ok')}if(!ok)b.classList.add('bad');
     $('rh').textContent=ok?'Benar!':`Belum tepat. Jawabannya ${fmt(q.ans)}`;$('rh').style.color=ok?'var(--ok)':'var(--bad)';

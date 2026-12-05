@@ -2,7 +2,7 @@
 // Body: { jenis: "Rotasi", soal: "Titik C(2, 3) dirotasi ..." }
 // Balasan: { hint: "..." }
 // Environment variable di Vercel: GEMINI_API_KEY (dari Google AI Studio)
-// Opsional: GEMINI_MODEL (default: gemini-flash-latest)
+// Opsional: GEMINI_MODEL (default: gemini-flash-lite-latest, model cepat tanpa proses "thinking" panjang)
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Gunakan POST' });
@@ -10,7 +10,8 @@ export default async function handler(req, res) {
   const { jenis = '', soal = '' } = req.body || {};
   if (!soal || soal.length > 400) return res.status(400).json({ error: 'Soal tidak valid' });
 
-  const model = process.env.GEMINI_MODEL || 'gemini-flash-latest';
+  // Urutan model yang dicoba. Flash-Lite dipakai duluan karena jauh lebih cepat.
+  const models = [process.env.GEMINI_MODEL, 'gemini-flash-lite-latest', 'gemini-flash-latest'].filter(Boolean);
 
   const system =
     'Kamu tutor matematika SMA untuk materi transformasi geometri. ' +
@@ -19,7 +20,7 @@ export default async function handler(req, res) {
     'maksimal 2 kalimat lengkap; sebutkan rumus atau langkah pertama yang tepat; ' +
     'JANGAN menyebutkan koordinat jawaban akhir; tulis rumus dengan teks biasa, tanpa LaTeX atau markdown.';
 
-  try {
+  const ask = async model => {
     const r = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
       {
@@ -28,10 +29,9 @@ export default async function handler(req, res) {
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: system }] },
           contents: [{ role: 'user', parts: [{ text: `Jenis: ${jenis}\nSoal: ${soal}\n\nBeri petunjuknya.` }] }],
-          // Batas dibuat longgar: model "thinking" ikut memakai jatah token ini,
-          // kalau terlalu kecil jawabannya terpotong di tengah kalimat.
           generationConfig: { temperature: 0.3, maxOutputTokens: 2048 },
         }),
+        signal: AbortSignal.timeout(8000),
       }
     );
     const data = await r.json();
@@ -42,12 +42,22 @@ export default async function handler(req, res) {
       .join('')
       .replace(/[*_`$#]/g, '')
       .trim();
-
-    // Tolak jawaban yang terpotong atau terlalu pendek, biar game pakai petunjuk bawaan.
-    if (!hint || hint.length < 25 || cand?.finishReason === 'MAX_TOKENS') {
-      return res.status(502).json({ error: 'Jawaban AI tidak lengkap', detail: cand?.finishReason || data?.error?.message });
+    if (!r.ok || !hint || hint.length < 25 || cand?.finishReason === 'MAX_TOKENS') {
+      throw new Error(`${model}: ${data?.error?.message || cand?.finishReason || 'jawaban kosong'}`);
     }
-    return res.status(200).json({ hint });
+    return hint;
+  };
+
+  const errors = [];
+  try {
+    for (const m of models) {
+      try {
+        return res.status(200).json({ hint: await ask(m) });
+      } catch (e) {
+        errors.push(e.message);
+      }
+    }
+    return res.status(502).json({ error: 'Jawaban AI tidak lengkap', detail: errors });
   } catch (e) {
     return res.status(500).json({ error: 'Gagal menghubungi AI' });
   }
